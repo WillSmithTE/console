@@ -1032,6 +1032,7 @@ export default function EnvironmentPath({
   }
 
   return (
+    <SecretReferenceContext.Provider value={referenceContext}>
     <div className="h-full max-h-screen overflow-y-auto w-full text-black dark:text-white">
       {keyring !== null && !loading && (
         <div className="flex flex-col py-4 bg-zinc-200 dark:bg-zinc-900">
