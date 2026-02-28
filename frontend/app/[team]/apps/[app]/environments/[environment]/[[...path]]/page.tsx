@@ -1007,7 +1007,7 @@ export default function EnvironmentPath({
 
   if (!userCanReadEnvironments || !userCanReadSecrets)
     return (
-      <div className="h-full max-h-screen overflow-y-auto w-full flex items-center justify-center">
+      <div className="h-full max-h-screen overflow-y-auto w-full flex items-center justify-center px-8">
         <EmptyState
           title="Access restricted"
           subtitle="You don't have the permissions required to view Secrets in this app."
@@ -1032,108 +1032,107 @@ export default function EnvironmentPath({
   }
 
   return (
-    <SecretReferenceContext.Provider value={referenceContext}>
-      <div className="h-full max-h-screen overflow-y-auto w-full text-black dark:text-white">
-        {keyring !== null && !loading && (
-          <div className="flex flex-col py-4 bg-zinc-200 dark:bg-zinc-900">
-            <div className="flex items-center gap-8 justify-between w-full">
-              <div className="flex items-center gap-8">
-                {envLinks.length > 1 ? (
-                  <Menu as="div" className="relative group">
-                    {({ open }) => (
-                      <>
-                        <Menu.Button as={Fragment}>
-                          <div className="cursor-pointer flex items-center gap-2">
-                            <h3 className="font-semibold text-xl">{environment.name}</h3>
-                            <FaChevronDown
-                              className={clsx(
-                                'transition transform ease',
-                                open
-                                  ? 'rotate-180 text-black dark:text-white'
-                                  : 'rotate-0 text-neutral-500 group-hover:text-black group-hover:dark:text-white'
-                              )}
-                            />
+    <div className="h-full max-h-screen overflow-y-auto w-full text-black dark:text-white">
+      {keyring !== null && !loading && (
+        <div className="flex flex-col py-4 bg-zinc-200 dark:bg-zinc-900">
+          <div className="flex items-center gap-8 justify-between w-full">
+            <div className="flex items-center gap-8">
+              {envLinks.length > 1 ? (
+                <Menu as="div" className="relative group">
+                  {({ open }) => (
+                    <>
+                      <Menu.Button as={Fragment}>
+                        <div className="cursor-pointer flex items-center gap-2">
+                          <h3 className="font-semibold text-xl">{environment.name}</h3>
+                          <FaChevronDown
+                            className={clsx(
+                              'transition transform ease',
+                              open
+                                ? 'rotate-180 text-black dark:text-white'
+                                : 'rotate-0 text-neutral-500 group-hover:text-black group-hover:dark:text-white'
+                            )}
+                          />
+                        </div>
+                      </Menu.Button>
+                      <Transition
+                        enter="transition duration-100 ease-out"
+                        enterFrom="transform scale-95 opacity-0"
+                        enterTo="transform scale-100 opacity-100"
+                        leave="transition duration-75 ease-out"
+                        leaveFrom="transform scale-100 opacity-100"
+                        leaveTo="transform scale-95 opacity-0"
+                        as="div"
+                        className="absolute z-20 left-0 origin-bottom-left mt-2"
+                      >
+                        <Menu.Items as={Fragment}>
+                          <div className="flex flex-col w-min divide-y divide-neutral-500/40 rounded-md bg-neutral-200 dark:bg-neutral-800 shadow-lg ring-1 ring-inset ring-neutral-500/40 focus:outline-none">
+                            {envLinks.map((link: { label: string; href: string }) => (
+                              <Menu.Item key={link.href} as={Fragment}>
+                                {({ active }) => (
+                                  <Link
+                                    href={link.href}
+                                    className={clsx(
+                                      'text-black dark:text-white px-4 py-2 flex items-center justify-between gap-4 rounded-md',
+                                      active && 'bg-zinc-200 dark:bg-zinc-700'
+                                    )}
+                                  >
+                                    <div className="text-lg">{link.label}</div>
+                                    <FaExchangeAlt className="text-neutral-500" />
+                                  </Link>
+                                )}
+                              </Menu.Item>
+                            ))}
                           </div>
-                        </Menu.Button>
-                        <Transition
-                          enter="transition duration-100 ease-out"
-                          enterFrom="transform scale-95 opacity-0"
-                          enterTo="transform scale-100 opacity-100"
-                          leave="transition duration-75 ease-out"
-                          leaveFrom="transform scale-100 opacity-100"
-                          leaveTo="transform scale-95 opacity-0"
-                          as="div"
-                          className="absolute z-20 left-0 origin-bottom-left mt-2"
-                        >
-                          <Menu.Items as={Fragment}>
-                            <div className="flex flex-col w-min divide-y divide-neutral-500/40 rounded-md bg-neutral-200 dark:bg-neutral-800 shadow-lg ring-1 ring-inset ring-neutral-500/40 focus:outline-none">
-                              {envLinks.map((link: { label: string; href: string }) => (
-                                <Menu.Item key={link.href} as={Fragment}>
-                                  {({ active }) => (
-                                    <Link
-                                      href={link.href}
-                                      className={clsx(
-                                        'text-black dark:text-white px-4 py-2 flex items-center justify-between gap-4 rounded-md',
-                                        active && 'bg-zinc-200 dark:bg-zinc-700'
-                                      )}
-                                    >
-                                      <div className="text-lg">{link.label}</div>
-                                      <FaExchangeAlt className="text-neutral-500" />
-                                    </Link>
-                                  )}
-                                </Menu.Item>
-                              ))}
-                            </div>
-                          </Menu.Items>
-                        </Transition>
-                      </>
-                    )}
-                  </Menu>
-                ) : (
-                  <h3 className="font-semibold text-2xl">{environment.name}</h3>
-                )}
-                <div className="flex items-center gap-2">
-                  <FolderBreadcrumbLinks path={params.path} />
-                </div>
-              </div>
-              <div>
-                {unsavedChanges && (
-                  <DeployPreview
-                    clientSecrets={clientSecrets}
-                    serverSecrets={serverSecrets}
-                    secretsToDelete={secretsToDelete}
-                  />
-                )}
+                        </Menu.Items>
+                      </Transition>
+                    </>
+                  )}
+                </Menu>
+              ) : (
+                <h3 className="font-semibold text-2xl">{environment.name}</h3>
+              )}
+              <div className="flex items-center gap-2">
+                <FolderBreadcrumbLinks path={params.path} />
               </div>
             </div>
-            <div className="space-y-0 sticky top-0 z-5 bg-zinc-200/50 dark:bg-zinc-900/50 backdrop-blur">
-              <div className="flex items-center w-full justify-between border-b border-zinc-300 dark:border-zinc-700 py-4  backdrop-blur-md">
-                <div className="flex items-center gap-4">
-                  <div className="relative flex items-center bg-zinc-100 dark:bg-zinc-800 rounded-md px-2">
-                    <div className="">
-                      <FaSearch className="text-neutral-500" />
-                    </div>
-                    <input
-                      placeholder="Search keys or values"
-                      className="custom bg-zinc-100 dark:bg-zinc-800 placeholder:text-neutral-500"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                    />
-                    <FaTimesCircle
-                      className={clsx(
-                        'cursor-pointer text-neutral-500 transition-opacity ease',
-                        searchQuery
-                          ? 'opacity-100 pointer-events-auto'
-                          : 'opacity-0 pointer-events-none'
-                      )}
-                      role="button"
-                      onClick={() => setSearchQuery('')}
-                    />
+            <div>
+              {unsavedChanges && (
+                <DeployPreview
+                  clientSecrets={clientSecrets}
+                  serverSecrets={serverSecrets}
+                  secretsToDelete={secretsToDelete}
+                />
+              )}
+            </div>
+          </div>
+          <div className="space-y-0 sticky top-0 z-5 bg-zinc-200/50 dark:bg-zinc-900/50 backdrop-blur">
+            <div className="flex items-center w-full justify-between border-b border-zinc-300 dark:border-zinc-700 py-4  backdrop-blur-md">
+              <div className="flex items-center gap-4">
+                <div className="relative flex items-center bg-zinc-100 dark:bg-zinc-800 rounded-md px-2">
+                  <div className="">
+                    <FaSearch className="text-neutral-500" />
                   </div>
-                  <div className="relative z-20">
-                    <SortMenu sort={sort} setSort={setSort} />
-                  </div>
+                  <input
+                    placeholder="Search keys or values"
+                    className="custom bg-zinc-100 dark:bg-zinc-800 placeholder:text-neutral-500"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                  <FaTimesCircle
+                    className={clsx(
+                      'cursor-pointer text-neutral-500 transition-opacity ease',
+                      searchQuery
+                        ? 'opacity-100 pointer-events-auto'
+                        : 'opacity-0 pointer-events-none'
+                    )}
+                    role="button"
+                    onClick={() => setSearchQuery('')}
+                  />
                 </div>
+                <div className="relative z-20">
+                  <SortMenu sort={sort} setSort={setSort} />
+                </div>
+              </div>
 
                 <div className="flex gap-2 items-center">
                   {unsavedChanges && (
