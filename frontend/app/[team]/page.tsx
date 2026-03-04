@@ -1,6 +1,7 @@
 'use client'
 
 import AppsHomeCard from '@/components/apps/AppsHomeCard'
+import FavouriteAppsSection from '@/components/apps/FavouriteAppsSection'
 import Link from 'next/link'
 import { useContext } from 'react'
 import { organisationContext } from '@/contexts/organisationContext'
@@ -17,6 +18,8 @@ export default function AppsHome({ params }: { params: { team: string } }) {
         <div className="flex h-full w-full gap-8 ">
           <div className="w-full space-y-16 p-8">
             <h1 className="text-3xl font-bold capitalize text-wrap">{organisation?.name} Home</h1>
+
+            {organisation && <FavouriteAppsSection organisation={organisation} />}
 
             {organisation && (
               <div className="w-full">

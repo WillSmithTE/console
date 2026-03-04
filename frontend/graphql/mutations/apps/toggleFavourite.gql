@@ -1,0 +1,8 @@
+mutation ToggleAppFavourite($appId: ID!) {
+  toggleAppFavourite(appId: $appId) {
+    app {
+      id
+      isFavourite
+    }
+  }
+}

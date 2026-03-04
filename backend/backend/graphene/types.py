@@ -20,6 +20,7 @@ from api.models import (
     EnvironmentSync,
     EnvironmentSyncEvent,
     EnvironmentToken,
+    FavouriteApp,
     Lockbox,
     NetworkAccessPolicy,
     Organisation,
@@ -629,6 +630,7 @@ class AppType(DjangoObjectType):
     environments = graphene.NonNull(graphene.List(EnvironmentType))
     members = graphene.NonNull(graphene.List(OrganisationMemberType))
     service_accounts = graphene.NonNull(graphene.List(lambda: ServiceAccountType))
+    is_favourite = graphene.Boolean()
 
     class Meta:
         model = App
@@ -689,6 +691,14 @@ class AppType(DjangoObjectType):
 
     def resolve_service_accounts(self, info):
         return self.service_accounts.filter(deleted_at=None)
+
+    def resolve_is_favourite(self, info):
+        org_member = OrganisationMember.objects.get(
+            organisation=self.organisation,
+            user_id=info.context.user.userId,
+            deleted_at=None,
+        )
+        return FavouriteApp.objects.filter(app=self, user=org_member).exists()
 
 
 class AppMembershipType(DjangoObjectType):

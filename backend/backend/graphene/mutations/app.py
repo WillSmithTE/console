@@ -10,6 +10,7 @@ from graphql import GraphQLError
 from api.models import (
     App,
     EnvironmentKey,
+    FavouriteApp,
     Organisation,
     OrganisationMember,
     Role,
@@ -382,3 +383,31 @@ class RemoveAppMemberMutation(graphene.Mutation):
             ).delete()
 
         return RemoveAppMemberMutation(app=app)
+
+
+class ToggleAppFavouriteMutation(graphene.Mutation):
+    class Arguments:
+        app_id = graphene.ID(required=True)
+
+    app = graphene.Field(AppType)
+
+    @classmethod
+    def mutate(cls, root, info, app_id):
+        user = info.context.user
+        app = App.objects.get(id=app_id)
+
+        if not user_can_access_app(user.userId, app.id):
+            raise GraphQLError("You don't have access to this app")
+
+        org_member = OrganisationMember.objects.get(
+            organisation=app.organisation, user=user, deleted_at=None
+        )
+
+        favourite, created = FavouriteApp.objects.get_or_create(
+            app=app, user=org_member
+        )
+
+        if not created:
+            favourite.delete()
+
+        return ToggleAppFavouriteMutation(app=app)
