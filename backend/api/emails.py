@@ -1,7 +1,8 @@
 from django.conf import settings
-from django.core.mail import send_mail
+from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from datetime import datetime
+from email.mime.text import MIMEText
 import os
 import logging
 from api.utils.rest import encode_string_to_base64
@@ -28,6 +29,11 @@ def get_org_member_name(org_member):
 def send_email(subject, recipient_list, template_name, context):
     """
     Send email via SMTP gateway through Django's email backend.
+
+    Uses base64 Content-Transfer-Encoding for the HTML part to prevent
+    quoted-printable soft line breaks from corrupting long URLs.
+    Some email clients mishandle dots at quoted-printable line break
+    boundaries (=\\n), which can drop characters from URLs.
     """
     # Load the template
     email_html_message = render_to_string(template_name, context)
@@ -36,15 +42,22 @@ def send_email(subject, recipient_list, template_name, context):
     default_from_email = getattr(settings, "DEFAULT_FROM_EMAIL")
 
     try:
-        # Send the email
-        send_mail(
-            subject,
-            "",  # plain text content can be empty as we're sending HTML
-            f"Phase <{default_from_email}>",
-            recipient_list,
-            html_message=email_html_message,
-            fail_silently=False,  # Changed to False to catch exceptions
+        # Use EmailMultiAlternatives so we can attach the HTML part with
+        # base64 encoding instead of the default quoted-printable encoding.
+        email = EmailMultiAlternatives(
+            subject=subject,
+            body="",  # plain text content can be empty as we're sending HTML
+            from_email=f"Phase <{default_from_email}>",
+            to=recipient_list,
         )
+
+        # Create an HTML MIME part with base64 encoding to avoid
+        # quoted-printable line wrapping issues with long URLs
+        html_part = MIMEText(email_html_message, "html")
+        html_part.replace_header("Content-Transfer-Encoding", "base64")
+        email.attach(html_part)
+
+        email.send(fail_silently=False)
         logger.debug(f"Email sent successfully: {subject} to {recipient_list}")
         return True
     except SMTPException as e:
