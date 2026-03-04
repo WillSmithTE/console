@@ -173,6 +173,7 @@ from .graphene.mutations.app import (
     MemberType,
     RemoveAppMemberMutation,
     RotateAppKeysMutation,
+    ToggleAppFavouriteMutation,
     UpdateAppInfoMutation,
 )
 from .graphene.mutations.organisation import (
@@ -1057,6 +1058,7 @@ class Mutation(graphene.ObjectType):
     add_app_member = AddAppMemberMutation.Field()
     bulk_add_app_members = BulkAddAppMembersMutation.Field()
     remove_app_member = RemoveAppMemberMutation.Field()
+    toggle_app_favourite = ToggleAppFavouriteMutation.Field()
     update_member_environment_scope = UpdateMemberEnvScopeMutation.Field()
 
     create_environment = CreateEnvironmentMutation.Field()

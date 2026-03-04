@@ -1,4 +1,4 @@
-import { FaProjectDiagram, FaRobot, FaUsers } from 'react-icons/fa'
+import { FaProjectDiagram, FaRobot, FaStar, FaRegStar, FaUsers } from 'react-icons/fa'
 import { Card } from '../common/Card'
 import { AppType } from '@/apollo/graphql'
 import { ProviderIcon } from '../syncing/ProviderIcon'
@@ -13,6 +13,9 @@ import Link from 'next/link'
 import { relativeTimeFromDates } from '@/utils/time'
 import { useRouter } from 'next/navigation'
 import { AppTabs } from '@/utils/app'
+import { useMutation } from '@apollo/client'
+import { ToggleAppFavourite } from '@/graphql/mutations/apps/toggleFavourite.gql'
+import { GetApps } from '@/graphql/queries/getApps.gql'
 
 interface AppCardProps {
   app: AppType
@@ -26,6 +29,37 @@ interface AppCardMetaProps {
   itemType: string
   children: ReactNode
   link?: string
+}
+
+const FavouriteButton = ({ app }: { app: AppType }) => {
+  const { activeOrganisation: organisation } = useContext(organisationContext)
+
+  const [toggleFavourite] = useMutation(ToggleAppFavourite, {
+    variables: { appId: app.id },
+    refetchQueries: [
+      { query: GetApps, variables: { organisationId: organisation?.id } },
+    ],
+  })
+
+  const handleClick = (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    toggleFavourite()
+  }
+
+  return (
+    <button
+      onClick={handleClick}
+      title={app.isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+      className="text-neutral-400 hover:text-amber-400 dark:text-neutral-500 dark:hover:text-amber-400 transition-colors ease shrink-0"
+    >
+      {app.isFavourite ? (
+        <FaStar className="text-amber-400" />
+      ) : (
+        <FaRegStar />
+      )}
+    </button>
+  )
 }
 
 const AppCardContent = ({ app, variant }: AppCardProps) => {
@@ -291,14 +325,17 @@ const AppCardContent = ({ app, variant }: AppCardProps) => {
             {variant === 'normal' ? (
               <>{name}</>
             ) : (
-              <Link
-                href={`/${organisation?.name}/apps/${app.id}`}
-                className="flex items-center gap-2"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <EncryptionDot sseEnabled={app.sseEnabled!} />
-                {name}
-              </Link>
+              <span className="flex items-center gap-2">
+                <FavouriteButton app={app} />
+                <Link
+                  href={`/${organisation?.name}/apps/${app.id}`}
+                  className="flex items-center gap-2"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <EncryptionDot sseEnabled={app.sseEnabled!} />
+                  {name}
+                </Link>
+              </span>
             )}
           </div>
           {variant === 'normal' ? (
@@ -320,7 +357,12 @@ const AppCardContent = ({ app, variant }: AppCardProps) => {
             </div>
           )}
         </div>
-        {variant === 'normal' && <EncryptionDot sseEnabled={app.sseEnabled!} />}
+        {variant === 'normal' && (
+          <div className="flex items-center gap-2 shrink-0">
+            <FavouriteButton app={app} />
+            <EncryptionDot sseEnabled={app.sseEnabled!} />
+          </div>
+        )}
       </div>
 
       {variant === 'normal' ? (

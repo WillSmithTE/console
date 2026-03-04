@@ -172,6 +172,23 @@ class App(models.Model):
         return self.name
 
 
+class FavouriteApp(models.Model):
+    id = models.TextField(default=uuid4, primary_key=True, editable=False)
+    app = models.ForeignKey(App, on_delete=models.CASCADE, related_name="favourites")
+    user = models.ForeignKey(
+        "OrganisationMember", on_delete=models.CASCADE, related_name="favourite_apps"
+    )
+    created_at = models.DateTimeField(auto_now_add=True, blank=True, null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["app", "user"],
+                name="unique_favourite_app_user",
+            ),
+        ]
+
+
 class Role(models.Model):
     """Represents a role with specific permissions for an organization."""
 
